@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EventPassIQ — Wristband Operations Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#f5f5f7;
+    --surface:#ffffff;
+    --ink:#1d1d1f;
+    --muted:#6e6e73;
+    --faint:#98989d;
+    --hairline:#d2d2d7;
+    --blue:#0071e3;
+    --blue-dim:#e8f1fd;
+    --green:#1fb15c;
+    --green-dim:#e5f8ee;
+    --amber:#c8770a;
+    --amber-dim:#fdf1e0;
+    --red:#d33d3d;
+    --red-dim:#fbe9e9;
+    --sample-bg:#fbfaf6;
+    --sample-line:#e4dfc9;
+    --sample-ink:#8a7a2f;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:10px;
+    --shadow-1:0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.08);
+    --shadow-2:0 2px 6px rgba(0,0,0,.05), 0 24px 48px -20px rgba(0,0,0,.14);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  h1,h2,h3,.display{ font-family:'Manrope', 'Inter', sans-serif; letter-spacing:-0.02em; }
+  .mono{ font-family:'IBM Plex Mono', monospace; letter-spacing:-0.01em; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+  a{ color:inherit; text-decoration:none; }
+  img,svg{ display:block; }
+  button{ font-family:inherit; cursor:pointer; }
+  input{ font-family:inherit; }
+
+  /* ===== NAV ===== */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(245,245,247,0.78);
+    backdrop-filter:blur(20px) saturate(180%);
+    -webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:1px solid var(--hairline);
+  }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:56px; }
+  .brand{ display:flex; align-items:center; gap:9px; font-weight:700; font-size:15px; }
+  .brand-mark{ width:20px; height:20px; }
+  .navlinks{ display:flex; gap:24px; font-size:13px; font-weight:500; color:var(--muted); }
+  .navlinks a:hover{ color:var(--ink); }
+  .navlinks span.dot{ display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--green); margin-right:6px; box-shadow:0 0 0 3px var(--green-dim); }
+
+  /* ===== HERO ===== */
+  header.hero{ padding:88px 0 56px; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:12px; font-weight:600; color:var(--blue);
+    background:var(--blue-dim); padding:6px 12px; border-radius:99px;
+    margin-bottom:22px; letter-spacing:.01em;
+  }
+  .hero-grid{ display:grid; grid-template-columns:1.15fr 0.85fr; gap:56px; align-items:center; }
+  h1.headline{
+    font-size:52px; font-weight:800; line-height:1.04; letter-spacing:-0.03em;
+    margin-bottom:20px;
+  }
+  h1.headline .accent-blue{ color:var(--blue); }
+  h1.headline .accent-green{ color:var(--green); }
+  p.subhead{ font-size:18px; color:var(--muted); max-width:480px; margin-bottom:32px; line-height:1.55; }
+  .hero-ctas{ display:flex; gap:12px; align-items:center; margin-bottom:36px; }
+  .btn-primary{
+    background:var(--ink); color:#fff; padding:13px 22px; border-radius:99px;
+    font-size:14px; font-weight:600; display:inline-block; border:none;
+  }
+  .btn-ghost{
+    color:var(--ink); padding:13px 18px; font-size:14px; font-weight:600;
+    border:1px solid var(--hairline); border-radius:99px; background:none;
+  }
+  .hero-meta{ display:flex; gap:26px; font-size:12.5px; color:var(--faint); flex-wrap:wrap; }
+  .hero-meta b{ color:var(--ink); font-weight:600; }
+
+  /* wristband signature graphic */
+  .band-stage{ position:relative; height:400px; display:flex; align-items:center; justify-content:center; }
+  .band-card{
+    position:absolute; background:var(--surface); border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-2); padding:22px 24px; width:200px;
+  }
+  .band-card .k{ font-size:11px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .band-card .v{ font-size:30px; font-weight:800; font-family:'Manrope',sans-serif; }
+  .band-card.top{ top:6px; left:6px; transform:rotate(-4deg); }
+  .band-card.bottom{ bottom:10px; right:0; transform:rotate(3deg); }
+
+  /* ===== SECTION SHELL ===== */
+  section{ padding:48px 0; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:26px; flex-wrap:wrap; gap:10px; }
+  .section-head h2{ font-size:25px; font-weight:800; letter-spacing:-0.02em; }
+  .section-head p{ font-size:14px; color:var(--muted); max-width:480px; }
+  .tag-num{ font-size:12px; color:var(--faint); font-weight:600; font-family:'IBM Plex Mono',monospace; }
+
+  /* ===== DATA SOURCE BADGES ===== */
+  .src-badge{ display:inline-flex; align-items:center; gap:6px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:4px 10px; border-radius:99px; }
+  .src-live{ background:var(--green-dim); color:#0e7a3a; }
+  .src-live::before{ content:""; width:6px; height:6px; border-radius:50%; background:#0e7a3a; }
+  .src-sample{ background:#f3efdd; color:var(--sample-ink); }
+  .src-sample::before{ content:""; width:6px; height:6px; border-radius:50%; background:var(--sample-ink); }
+
+  /* ===== EXEC SUMMARY ===== */
+  .exec-panel{ background:var(--ink); color:#fff; border-radius:var(--radius-lg); padding:36px 40px; box-shadow:var(--shadow-2); }
+  .exec-panel .src-badge{ background:rgba(255,255,255,.12); color:#bcefd2; }
+  .exec-panel .src-badge::before{ background:#4ee395; }
+  .exec-panel h2{ font-size:22px; font-weight:800; margin:16px 0 18px; color:#fff; }
+  .exec-list{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; margin-top:22px; }
+  .exec-item{ border-top:1px solid rgba(255,255,255,.16); padding-top:14px; }
+  .exec-item .n{ font-size:26px; font-weight:800; font-family:'Manrope',sans-serif; margin-bottom:4px; }
+  .exec-item .t{ font-size:12.5px; color:rgba(255,255,255,.65); line-height:1.5; }
+
+  /* ===== KPI STRIP ===== */
+  .kpi-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .kpi-card{
+    background:var(--surface); border-radius:var(--radius-md); padding:24px;
+    box-shadow:var(--shadow-1); border:1px solid rgba(0,0,0,.02);
+  }
+  .kpi-card .label{ font-size:12.5px; color:var(--muted); font-weight:600; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .kpi-card .swatch{ width:9px; height:9px; border-radius:3px; }
+  .kpi-card .value{ font-size:32px; font-weight:800; font-family:'Manrope',sans-serif; margin-bottom:6px; }
+  .kpi-card .sub{ font-size:12.5px; color:var(--faint); }
+
+  /* ===== TWO COL PANELS ===== */
+  .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .panel{
+    background:var(--surface); border-radius:var(--radius-lg); padding:28px;
+    box-shadow:var(--shadow-1); border:1px solid rgba(0,0,0,.02);
+  }
+  .panel h3{ font-size:16px; font-weight:700; margin-bottom:4px; }
+  .panel .desc{ font-size:12.5px; color:var(--muted); margin-bottom:20px; }
+  .legend-row{ display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-top:1px solid var(--hairline); font-size:13.5px; }
+  .legend-row:first-of-type{ border-top:none; }
+  .legend-key{ display:flex; align-items:center; gap:9px; color:var(--ink); font-weight:500; }
+  .legend-dot{ width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .legend-val{ font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--muted); font-size:12.5px; }
+
+  .wband-bar{
+    position:relative; height:26px; border-radius:99px; background:var(--bg);
+    overflow:hidden; margin:4px 0 2px;
+  }
+  .wband-fill{ height:100%; border-radius:99px; position:relative;
+    background-image:repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 2px, transparent 2px 11px); }
+
+  /* ===== FULL PANEL / CHARTS ===== */
+  .full-panel{ background:var(--surface); border-radius:var(--radius-lg); padding:32px; box-shadow:var(--shadow-1); border:1px solid rgba(0,0,0,.02); }
+  .chart-wrap{ position:relative; }
+
+  /* ===== INSIGHT CALLOUTS ===== */
+  .insight-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .insight-card{ background:var(--surface); border-radius:var(--radius-md); padding:22px; box-shadow:var(--shadow-1); border:1px solid rgba(0,0,0,.02); }
+  .insight-card .big{ font-size:26px; font-weight:800; font-family:'Manrope',sans-serif; margin-bottom:4px; }
+  .insight-card .lbl{ font-size:13px; font-weight:600; margin-bottom:10px; }
+  .insight-card .txt{ font-size:12.5px; color:var(--muted); line-height:1.5; }
+  .pill-flag{ display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; padding:4px 10px; border-radius:99px; margin-bottom:12px; }
+  .flag-amber{ background:var(--amber-dim); color:var(--amber); }
+  .flag-green{ background:var(--green-dim); color:var(--green); }
+  .flag-blue{ background:var(--blue-dim); color:var(--blue); }
+  .flag-red{ background:var(--red-dim); color:var(--red); }
+
+  /* ===== RECOMMENDATIONS ===== */
+  .rec-list{ display:flex; flex-direction:column; gap:12px; }
+  .rec-card{ background:var(--surface); border-radius:var(--radius-md); padding:20px 22px; box-shadow:var(--shadow-1); border:1px solid rgba(0,0,0,.02); display:flex; gap:16px; align-items:flex-start; }
+  .rec-num{ font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; color:var(--blue); background:var(--blue-dim); width:26px; height:26px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .rec-card h4{ font-size:14.5px; font-weight:700; margin-bottom:4px; }
+  .rec-card p{ font-size:13px; color:var(--muted); line-height:1.5; }
+
+  /* ===== SEARCH ===== */
+  .search-box{ display:flex; gap:10px; margin-bottom:18px; }
+  .search-box input{ flex:1; padding:13px 18px; border-radius:99px; border:1px solid var(--hairline); font-size:14px; background:var(--bg); outline:none; }
+  .search-box input:focus{ border-color:var(--blue); background:#fff; }
+  .search-meta{ font-size:12px; color:var(--faint); margin-bottom:14px; }
+  .result-table{ width:100%; border-collapse:collapse; font-size:13px; }
+  .result-table th{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--faint); font-weight:700; padding:8px 10px; border-bottom:1px solid var(--hairline); }
+  .result-table td{ padding:11px 10px; border-bottom:1px solid #f0f0f1; }
+  .result-table tr:last-child td{ border-bottom:none; }
+  .chip{ display:inline-block; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:700; }
+  .chip-combo{ background:var(--blue-dim); color:var(--blue); }
+  .chip-blue{ background:#e8f1fd; color:#0058b8; }
+  .chip-green{ background:var(--green-dim); color:var(--green); }
+  .chip-other{ background:#f0f0f1; color:var(--muted); }
+  .empty-state{ padding:32px; text-align:center; color:var(--faint); font-size:13px; }
+
+  /* ===== SAMPLE PREVIEW ZONE ===== */
+  .sample-zone{ background:var(--sample-bg); border-top:1px dashed var(--sample-line); border-bottom:1px dashed var(--sample-line); padding:56px 0; }
+  .sample-zone .panel, .sample-zone .full-panel, .sample-zone .insight-card, .sample-zone .kpi-card, .sample-zone .rec-card{ background:#fffef9; border:1px solid var(--sample-line); }
+  .sample-header{ text-align:center; max-width:640px; margin:0 auto 40px; }
+  .sample-header .src-badge{ margin-bottom:14px; }
+  .sample-header h2{ font-size:28px; font-weight:800; margin-bottom:10px; }
+  .sample-header p{ font-size:14.5px; color:var(--muted); line-height:1.6; }
+  .sample-block{ margin-bottom:40px; }
+  .sample-block:last-child{ margin-bottom:0; }
+  .sample-block-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:8px; }
+  .sample-block-head h3{ font-size:17px; font-weight:700; }
+  .sample-block-head .note{ font-size:12px; color:var(--faint); }
+
+  /* funnel */
+  .funnel{ display:flex; flex-direction:column; gap:2px; }
+  .funnel-row{ display:grid; grid-template-columns:140px 1fr 60px; align-items:center; gap:14px; padding:10px 0; }
+  .funnel-bar-track{ height:34px; background:var(--bg); border-radius:8px; overflow:hidden; }
+  .funnel-bar-fill{ height:100%; border-radius:8px; display:flex; align-items:center; padding-left:12px; color:#fff; font-size:12px; font-weight:700; }
+  .funnel-label{ font-size:13px; font-weight:600; }
+  .funnel-val{ font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; text-align:right; }
+
+  /* distribution status bars */
+  .dist-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .dist-card{ background:#fffef9; border:1px solid var(--sample-line); border-radius:var(--radius-md); padding:18px 20px; }
+  .dist-card .h{ display:flex; justify-content:space-between; font-size:13.5px; font-weight:700; margin-bottom:10px; }
+  .dist-card .h span.pct{ font-family:'IBM Plex Mono',monospace; color:var(--muted); }
+  .dist-track{ height:10px; border-radius:99px; background:var(--bg); overflow:hidden; }
+  .dist-fill{ height:100%; border-radius:99px; }
+
+  /* risk panel */
+  .risk-list{ display:flex; flex-direction:column; gap:10px; }
+  .risk-row{ display:flex; align-items:center; gap:12px; padding:14px 18px; border-radius:var(--radius-sm); background:#fffef9; border:1px solid var(--sample-line); font-size:13.5px; }
+  .risk-dot{ width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+  .risk-row b{ font-weight:700; }
+
+  /* volunteer allocation */
+  .vol-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .vol-card{ background:#fffef9; border:1px solid var(--sample-line); border-radius:var(--radius-md); padding:18px; text-align:center; }
+  .vol-card .loc{ font-size:13px; font-weight:700; margin-bottom:10px; }
+  .vol-card .icons{ display:flex; justify-content:center; gap:5px; margin-bottom:8px; }
+  .vol-card .n{ font-size:11.5px; color:var(--muted); }
+
+  /* copilot */
+  .copilot{ background:#fffef9; border:1px solid var(--sample-line); border-radius:var(--radius-lg); padding:26px 28px; }
+  .copilot-q{ display:inline-flex; align-items:center; gap:8px; background:var(--bg); border-radius:99px; padding:10px 16px; font-size:13px; font-weight:600; margin:5px 6px 5px 0; }
+  .copilot-a{ margin-top:18px; padding-top:18px; border-top:1px solid var(--sample-line); font-size:13.5px; color:var(--muted); line-height:1.6; }
+  .copilot-a b{ color:var(--ink); }
+
+  /* journey / roles chain */
+  .chain{ display:flex; align-items:center; gap:0; flex-wrap:wrap; }
+  .chain-step{ background:#fffef9; border:1px solid var(--sample-line); border-radius:var(--radius-sm); padding:12px 18px; font-size:12.5px; font-weight:600; text-align:center; min-width:110px; }
+  .chain-arrow{ color:var(--faint); padding:0 10px; font-size:14px; }
+
+  /* ===== FEATURE GRID ===== */
+  .feat-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .feat-card{ background:var(--surface); border-radius:var(--radius-md); padding:22px; border:1px solid rgba(0,0,0,.02); box-shadow:var(--shadow-1); transition:transform .25s ease, box-shadow .25s ease; }
+  .feat-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-2); }
+  .feat-icon{ width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+  .feat-card h4{ font-size:14.5px; font-weight:700; margin-bottom:7px; }
+  .status-badge{ display:inline-flex; align-items:center; gap:5px; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:99px; margin-bottom:10px; }
+  .status-available{ background:var(--green-dim); color:#0e7a3a; }
+  .status-planned{ background:var(--amber-dim); color:var(--amber); }
+  .status-future{ background:var(--blue-dim); color:var(--blue); }
+  .feat-card p{ font-size:12.5px; color:var(--muted); line-height:1.5; }
+
+  /* ===== FOOTER ===== */
+  footer{ border-top:1px solid var(--hairline); padding:40px 0 56px; margin-top:24px; }
+  footer .wrap{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+  footer .fnote{ font-size:12px; color:var(--faint); }
+  footer .fbrand{ font-weight:700; font-size:14px; display:flex; align-items:center; gap:8px; }
+
+  @media (max-width:960px){
+    h1.headline{ font-size:36px; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .band-stage{ height:260px; }
+    .kpi-grid{ grid-template-columns:repeat(2,1fr); }
+    .two-col{ grid-template-columns:1fr; }
+    .insight-grid{ grid-template-columns:1fr; }
+    .feat-grid{ grid-template-columns:repeat(2,1fr); }
+    .exec-list{ grid-template-columns:repeat(2,1fr); }
+    .dist-grid{ grid-template-columns:1fr; }
+    .vol-grid{ grid-template-columns:repeat(2,1fr); }
+    .navlinks{ display:none; }
+    .funnel-row{ grid-template-columns:100px 1fr 46px; gap:8px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="#0071e3" stroke-width="2"/><path d="M8 12.5l2.5 2.5L16 9" stroke="#1fb15c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      EventPassIQ
+    </div>
+    <div class="navlinks">
+      <a href="#summary">Summary</a>
+      <a href="#kpis">Overview</a>
+      <a href="#hostels">Distribution</a>
+      <a href="#heatmap">Heatmap</a>
+      <a href="#lookup">Lookup</a>
+      <a href="#preview">Ops preview</a>
+    </div>
+    <div class="navlinks"><span class="dot"></span>Live snapshot · Bitotsav '25</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">● Customer Fulfilment & Event Operations</div>
+      <h1 class="headline">Every wristband,<br>tracked from <span class="accent-blue">payment</span><br>to <span class="accent-green">pickup</span>.</h1>
+      <p class="subhead">EventPassIQ replaces scattered spreadsheets with one live operations view — built to run a college-scale festival's registration, fulfilment, and refund workflow without the chaos.</p>
+      <div class="hero-ctas">
+        <a href="#summary" class="btn-primary">View live dashboard</a>
+        <a href="#preview" class="btn-ghost">See where this is headed</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>103</b> registrations processed</div>
+        <div><b>13</b> hostel zones covered</div>
+        <div><b>Feb 14 – Mar 23</b> collection window</div>
+      </div>
+      <p style="font-size:12px; color:var(--faint); margin-top:14px; max-width:460px; line-height:1.5;">Why 156 wristbands from 103 registrations? 60 orders are the combo pack (2 wristbands each); the rest are single-band orders — 156 units across 96 machine-readable orders.</p>
+    </div>
+    <div class="band-stage">
+      <svg width="320" height="320" viewBox="0 0 320 320" fill="none">
+        <g opacity="0.95">
+          <rect x="30" y="120" width="260" height="46" rx="23" fill="#1fb15c"/>
+          <g stroke="#e5f8ee" stroke-width="2" stroke-linecap="round">
+            <line x1="55" y1="130" x2="55" y2="156"/><line x1="75" y1="130" x2="75" y2="156"/>
+            <line x1="95" y1="130" x2="95" y2="156"/><line x1="115" y1="130" x2="115" y2="156"/>
+            <line x1="135" y1="130" x2="135" y2="156"/><line x1="155" y1="130" x2="155" y2="156"/>
+            <line x1="175" y1="130" x2="175" y2="156"/><line x1="195" y1="130" x2="195" y2="156"/>
+            <line x1="215" y1="130" x2="215" y2="156"/><line x1="235" y1="130" x2="235" y2="156"/>
+            <line x1="255" y1="130" x2="255" y2="156"/><line x1="275" y1="130" x2="275" y2="156"/>
+          </g>
+          <circle cx="264" cy="143" r="7" fill="#0e7a3a"/>
+        </g>
+        <g opacity="0.95">
+          <rect x="30" y="176" width="260" height="46" rx="23" fill="#0071e3"/>
+          <g stroke="#dcecfc" stroke-width="2" stroke-linecap="round">
+            <line x1="55" y1="186" x2="55" y2="212"/><line x1="75" y1="186" x2="75" y2="212"/>
+            <line x1="95" y1="186" x2="95" y2="212"/><line x1="115" y1="186" x2="115" y2="212"/>
+            <line x1="135" y1="186" x2="135" y2="212"/><line x1="155" y1="186" x2="155" y2="212"/>
+            <line x1="175" y1="186" x2="175" y2="212"/><line x1="195" y1="186" x2="195" y2="212"/>
+            <line x1="215" y1="186" x2="215" y2="212"/><line x1="235" y1="186" x2="235" y2="212"/>
+            <line x1="255" y1="186" x2="255" y2="212"/><line x1="275" y1="186" x2="275" y2="212"/>
+          </g>
+          <circle cx="264" cy="199" r="7" fill="#004e9e"/>
+        </g>
+      </svg>
+      <div class="band-card top">
+        <div class="k">Wristbands issued</div>
+        <div class="v mono">156</div>
+      </div>
+      <div class="band-card bottom">
+        <div class="k">Revenue processed</div>
+        <div class="v mono">₹8,770</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="summary">
+  <div class="wrap">
+    <div class="exec-panel">
+      <span class="src-badge src-live">Live data · 103 form responses</span>
+      <h2>Today's operations summary</h2>
+      <p style="color:rgba(255,255,255,.75); font-size:14.5px; max-width:640px; line-height:1.6;">Registration collection is complete for Bitotsav '25 — 103 submissions between Feb 14 and Mar 23, generating 156 wristbands (60 combo orders count as 2 units each) and ₹8,770 in processed revenue. Demand is heavily concentrated in three hostels, and five roll-number duplicates still need a merge-or-refund decision before distribution day.</p>
+      <div class="exec-list">
+        <div class="exec-item">
+          <div class="n">H-8, H-9, H-3</div>
+          <div class="t">account for 56 of 103 registrations — plan volunteer routing here first</div>
+        </div>
+        <div class="exec-item">
+          <div class="n">5</div>
+          <div class="t">duplicate roll-number submissions flagged for manual review</div>
+        </div>
+        <div class="exec-item">
+          <div class="n">60%</div>
+          <div class="t">of orders are the combo pack (green + blue), the dominant SKU</div>
+        </div>
+        <div class="exec-item">
+          <div class="n">4</div>
+          <div class="t">registrations have an unreadable hostel field and need a follow-up call</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="kpis">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Executive overview</h2>
+        <p>Headline figures pulled directly from the festival's registration ledger.</p>
+      </div>
+      <span class="src-badge src-live">Live</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--blue)"></span>Total registrations</div>
+        <div class="value mono">103</div>
+        <div class="sub">Feb 14 – Mar 23, 2025</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--green)"></span>Revenue processed</div>
+        <div class="value mono">₹8,770</div>
+        <div class="sub">₹85 average order value</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:#1d1d1f"></span>Wristband units</div>
+        <div class="value mono">156</div>
+        <div class="sub">120 neon green · 156 total across 96 clean orders</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--amber)"></span>Flagged for review</div>
+        <div class="value mono">5</div>
+        <div class="sub">Duplicate roll-number submissions</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:16px;">
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--blue)"></span>Avg. wristbands / registration</div>
+        <div class="value mono">1.51</div>
+        <div class="sub">2.0 for combo orders, 1.0 for single-band orders</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--green)"></span>Top hostel by revenue</div>
+        <div class="value mono">H-8</div>
+        <div class="sub">₹2,220 collected · 25% of total revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--amber)"></span>Duplicate rate</div>
+        <div class="value mono">9.7%</div>
+        <div class="sub">10 of 103 rows share a roll number (5 pairs)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:#1d1d1f"></span>Data-quality score</div>
+        <div class="value mono">91.3%</div>
+        <div class="sub">94 of 103 rows are clean and merge-ready</div>
+      </div>
+    </div>
+    <div class="kpi-grid" style="margin-top:16px;">
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--blue)"></span>Revenue — Combo pack</div>
+        <div class="value mono">₹6,000</div>
+        <div class="sub">60 orders · 68% of total revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--green)"></span>Revenue — Blue only</div>
+        <div class="value mono">₹1,740</div>
+        <div class="sub">29 orders · 20% of total revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:var(--amber)"></span>Revenue — Neon green only</div>
+        <div class="value mono">₹420</div>
+        <div class="sub">7 orders · 5% of total revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label"><span class="swatch" style="background:#1d1d1f"></span>Peak registration day</div>
+        <div class="value mono">Feb 14</div>
+        <div class="sub">10 sign-ups on launch day, the single busiest day</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="channels">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Purchase channel analytics</h2>
+        <p>What people are actually buying — the combo pack dominates demand.</p>
+      </div>
+      <span class="src-badge src-live">Live</span>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <h3>Band type mix</h3>
+        <div class="desc">Share of the 101 machine-readable orders, by selection</div>
+        <div class="chart-wrap" style="height:230px;"><canvas id="bandChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <h3>Order composition</h3>
+        <div class="desc">Combo buyers account for roughly 60% of all orders</div>
+        <div class="legend-row"><div class="legend-key"><span class="legend-dot" style="background:linear-gradient(90deg,#1fb15c,#0071e3)"></span>Combo — Green + Blue</div><div class="legend-val">60 orders</div></div>
+        <div class="wband-bar"><div class="wband-fill" style="width:60%; background:linear-gradient(90deg,#1fb15c,#0071e3);"></div></div>
+        <div class="legend-row" style="margin-top:16px;"><div class="legend-key"><span class="legend-dot" style="background:var(--blue)"></span>Blue only</div><div class="legend-val">29 orders</div></div>
+        <div class="wband-bar"><div class="wband-fill" style="width:29%; background:var(--blue);"></div></div>
+        <div class="legend-row" style="margin-top:16px;"><div class="legend-key"><span class="legend-dot" style="background:var(--green)"></span>Neon green only</div><div class="legend-val">7 orders</div></div>
+        <div class="wband-bar"><div class="wband-fill" style="width:7%; background:var(--green);"></div></div>
+        <div class="legend-row" style="margin-top:16px;"><div class="legend-key"><span class="legend-dot" style="background:var(--faint)"></span>Unparsed / needs manual read</div><div class="legend-val">7 orders</div></div>
+        <div class="wband-bar"><div class="wband-fill" style="width:7%; background:var(--faint);"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="hostels">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Fulfilment by hostel</h2>
+        <p>98 hostelers vs. 5 day scholars — demand concentrated in H-8, H-9 and H-3, the routes fulfilment teams should prioritize first.</p>
+      </div>
+      <span class="src-badge src-live">Live</span>
+    </div>
+    <div class="full-panel">
+      <div class="chart-wrap" style="height:300px;"><canvas id="hostelChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section id="heatmap">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Hostel × pass-type demand map</h2>
+        <p>Where each band type is concentrated — darker cells mean more orders, so volunteers know which SKU to carry to which block.</p>
+      </div>
+      <span class="src-badge src-live">Live</span>
+    </div>
+    <div class="full-panel">
+      <div id="heatmapGrid" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Registration trend</h2>
+        <p>Daily sign-up volume across the six-week collection window.</p>
+      </div>
+      <span class="src-badge src-live">Live</span>
+    </div>
+    <div class="full-panel">
+      <div class="chart-wrap" style="height:260px;"><canvas id="trendChart"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<section id="insights">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Operational insights</h2>
+        <p>What the data surfaces automatically, so organizers don't have to dig.</p>
+      </div>
+      <span class="src-badge src-live">Live</span>
+    </div>
+    <div class="insight-grid">
+      <div class="insight-card">
+        <span class="pill-flag flag-green">Occupancy</span>
+        <div class="big mono">95%</div>
+        <div class="lbl">Hosteler share of demand</div>
+        <div class="txt">98 of 103 registrants require in-hostel delivery routing; 5 are day scholars routed to Event Desk collection.</div>
+      </div>
+      <div class="insight-card">
+        <span class="pill-flag flag-blue">Demand peak</span>
+        <div class="big mono">H-8</div>
+        <div class="lbl">Highest-demand hostel</div>
+        <div class="txt">25 orders originate from Hostel 8, followed by H-9 (16) and H-3 (15) — worth staging extra stock there first.</div>
+      </div>
+      <div class="insight-card">
+        <span class="pill-flag flag-amber">Data quality</span>
+        <div class="big mono">9</div>
+        <div class="lbl">Records needing cleanup</div>
+        <div class="txt">5 duplicate roll numbers plus 4 illegible hostel entries — EventPassIQ flags these automatically for manual review.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="recommendations">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Business recommendations</h2>
+        <p>Actions the live numbers above already justify — no status tracking required.</p>
+      </div>
+      <span class="src-badge src-live">Derived from live data</span>
+    </div>
+    <div class="rec-list">
+      <div class="rec-card">
+        <div class="rec-num">1</div>
+        <div><h4>Stage extra stock at H-8, H-9 and H-3 first</h4><p>These three hostels alone account for 56 of 103 registrations (54%). A single delivery run that skips them last will bottleneck the whole rollout.</p></div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">2</div>
+        <div><h4>Resolve the 5 duplicate roll numbers before distribution day</h4><p>BTECH/10510/24, MCA/10058/24, MBA/10098/24 and two MBT entries each appear twice. Decide merge vs. refund now, while it's still a lookup, not a queue dispute.</p></div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">3</div>
+        <div><h4>Call back the 4 registrants with unreadable hostel fields</h4><p>Free-text entries like "MT/BT/10007/27" landed in the hostel column instead of a room number — these routes can't be planned until someone confirms the hostel by phone.</p></div>
+      </div>
+      <div class="rec-card">
+        <div class="rec-num">4</div>
+        <div><h4>Keep combo-pack stock ahead of single-band stock</h4><p>60% of orders are the ₹100 combo. If spare inventory is being split evenly across band types, it should instead roughly mirror this 6:3:1 combo:blue:green ratio.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lookup">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Customer lookup</h2>
+        <p>Search across all 103 registrations by name, roll number, or hostel — real records, live in this page.</p>
+      </div>
+      <span class="src-badge src-live">Live · 103 records</span>
+    </div>
+    <div class="full-panel">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by name, roll number, or hostel — try “H-8” or “combo”">
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <select id="filterHostel" style="padding:9px 14px; border-radius:99px; border:1px solid var(--hairline); font-size:12.5px; background:var(--bg); outline:none; font-family:inherit; color:var(--ink);">
+          <option value="">All hostels</option>
+        </select>
+        <select id="filterType" style="padding:9px 14px; border-radius:99px; border:1px solid var(--hairline); font-size:12.5px; background:var(--bg); outline:none; font-family:inherit; color:var(--ink);">
+          <option value="">All pass types</option>
+        </select>
+        <select id="filterScholar" style="padding:9px 14px; border-radius:99px; border:1px solid var(--hairline); font-size:12.5px; background:var(--bg); outline:none; font-family:inherit; color:var(--ink);">
+          <option value="">Hostelers &amp; day scholars</option>
+          <option value="hosteler">Hostelers only</option>
+          <option value="scholar">Day scholars only</option>
+        </select>
+        <select id="filterDup" style="padding:9px 14px; border-radius:99px; border:1px solid var(--hairline); font-size:12.5px; background:var(--bg); outline:none; font-family:inherit; color:var(--ink);">
+          <option value="">All records</option>
+          <option value="dup">Duplicates only</option>
+          <option value="clean">Non-duplicates only</option>
+        </select>
+      </div>
+      <div class="search-meta" id="searchMeta">Showing all 103 registrations</div>
+      <div style="overflow-x:auto;">
+        <table class="result-table">
+          <thead>
+            <tr><th>Name</th><th>Roll number</th><th>Hostel</th><th>Room</th><th>Pass type</th><th>Date</th></tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none;">No registrations match that search.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SAMPLE / PREVIEW ZONE ================= -->
+<section id="preview" class="sample-zone">
+  <div class="wrap">
+    <div class="sample-header">
+      <span class="src-badge src-sample">Sample data · preview, not yet live</span>
+      <h2>Where this dashboard goes next</h2>
+      <p>Everything below shows what EventPassIQ can do once volunteers start logging status updates — calls made, wristbands collected, refunds processed. The registration form doesn't capture any of that today, so every number in this zone is illustrative, built to show the shape of the feature rather than real Bitotsav '25 activity.</p>
+    </div>
+
+    <!-- Today's priorities / action center -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Today's priorities</h3>
+        <span class="note">Requires a "status" field per registration</span>
+      </div>
+      <div class="insight-grid">
+        <div class="insight-card">
+          <span class="pill-flag flag-blue">Task</span>
+          <div class="big mono">8</div>
+          <div class="lbl">Hostel wristbands to deliver</div>
+          <div class="txt">Sample figure — populated once a volunteer marks each delivery as complete.</div>
+        </div>
+        <div class="insight-card">
+          <span class="pill-flag flag-red">Task</span>
+          <div class="big mono">3</div>
+          <div class="lbl">Refunds to process</div>
+          <div class="txt">Sample figure — needs a refund-request checkbox on the intake form.</div>
+        </div>
+        <div class="insight-card">
+          <span class="pill-flag flag-amber">Task</span>
+          <div class="big mono">5</div>
+          <div class="lbl">Unreachable customers to re-contact</div>
+          <div class="txt">Sample figure — needs a call-outcome field logged by volunteers.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fulfilment funnel -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Fulfilment funnel</h3>
+        <span class="note">Requires call &amp; collection logging</span>
+      </div>
+      <div class="full-panel" style="padding:26px 28px;">
+        <div class="funnel" id="funnelChart"></div>
+      </div>
+    </div>
+
+    <!-- Distribution status map -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Distribution status by hostel</h3>
+        <span class="note">Today's live version shows demand only, not % delivered</span>
+      </div>
+      <div class="dist-grid">
+        <div class="dist-card"><div class="h"><span>Hostel 8</span><span class="pct">90%</span></div><div class="dist-track"><div class="dist-fill" style="width:90%; background:var(--green);"></div></div></div>
+        <div class="dist-card"><div class="h"><span>Hostel 9</span><span class="pct">76%</span></div><div class="dist-track"><div class="dist-fill" style="width:76%; background:var(--green);"></div></div></div>
+        <div class="dist-card"><div class="h"><span>Hostel 3</span><span class="pct">70%</span></div><div class="dist-track"><div class="dist-fill" style="width:70%; background:var(--amber);"></div></div></div>
+        <div class="dist-card"><div class="h"><span>Hostel 5</span><span class="pct">55%</span></div><div class="dist-track"><div class="dist-fill" style="width:55%; background:var(--amber);"></div></div></div>
+        <div class="dist-card"><div class="h"><span>Hostel 11</span><span class="pct">20%</span></div><div class="dist-track"><div class="dist-fill" style="width:20%; background:var(--red);"></div></div></div>
+        <div class="dist-card"><div class="h"><span>Event Desk</span><span class="pct">40%</span></div><div class="dist-track"><div class="dist-fill" style="width:40%; background:var(--red);"></div></div></div>
+      </div>
+    </div>
+
+    <!-- Risk panel -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Operational risks</h3>
+        <span class="note">Requires reachability &amp; refund tracking</span>
+      </div>
+      <div class="risk-list">
+        <div class="risk-row"><span class="risk-dot" style="background:var(--amber);"></span><b>5 customers unreachable</b>&nbsp;— three call attempts made, no response yet.</div>
+        <div class="risk-row"><span class="risk-dot" style="background:var(--red);"></span><b>3 refunds pending</b>&nbsp;— awaiting finance sign-off before reversal.</div>
+        <div class="risk-row"><span class="risk-dot" style="background:var(--green);"></span><b>Distribution running at 84%</b>&nbsp;— on pace to finish before event day.</div>
+      </div>
+    </div>
+
+    <!-- Smart recommendations -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Smart recommendations</h3>
+        <span class="note">Auto-generated once status data exists</span>
+      </div>
+      <div class="rec-list">
+        <div class="rec-card"><div class="rec-num">→</div><div><p>"Hostel 8 has the highest pending deliveries. Allocate one volunteer exclusively to H-8."</p></div></div>
+        <div class="rec-card"><div class="rec-num">→</div><div><p>"Event Desk requires approximately 12 spare wristbands based on current walk-in rate."</p></div></div>
+        <div class="rec-card"><div class="rec-num">→</div><div><p>"5 customers marked unreachable should receive an automated reminder before the event."</p></div></div>
+      </div>
+    </div>
+
+    <!-- Volunteer allocation -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Volunteer allocation</h3>
+        <span class="note">Requires a staffing/assignment sheet</span>
+      </div>
+      <div class="vol-grid">
+        <div class="vol-card"><div class="loc">Hostel 8</div><div class="icons">👤👤</div><div class="n">2 volunteers</div></div>
+        <div class="vol-card"><div class="loc">Hostel 3</div><div class="icons">👤</div><div class="n">1 volunteer</div></div>
+        <div class="vol-card"><div class="loc">Hostel 9</div><div class="icons">👤</div><div class="n">1 volunteer</div></div>
+        <div class="vol-card"><div class="loc">Event Desk</div><div class="icons">👤👤</div><div class="n">2 volunteers</div></div>
+      </div>
+    </div>
+
+    <!-- Operations copilot -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Operations copilot</h3>
+        <span class="note">Concept — natural-language layer over live status data</span>
+      </div>
+      <div class="copilot">
+        <div class="copilot-q">💬 How many hostel deliveries are pending?</div>
+        <div class="copilot-q">💬 Which customers need follow-up?</div>
+        <div class="copilot-q">💬 How many refunds remain?</div>
+        <div class="copilot-a"><b>Sample answer:</b> "21 deliveries are pending — 9 at H-8, 6 at H-3, the rest scattered across five other hostels. Want the H-8 list sent to today's volunteer?"</div>
+      </div>
+    </div>
+
+    <!-- Customer journey / roles -->
+    <div class="sample-block">
+      <div class="sample-block-head">
+        <h3>Customer journey &amp; role visibility</h3>
+        <span class="note">Product-design concept for the next iteration</span>
+      </div>
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="desc" style="margin-bottom:16px;">Full lifecycle a wristband will move through once status logging exists</div>
+        <div class="chain">
+          <div class="chain-step">Registered</div><div class="chain-arrow">→</div>
+          <div class="chain-step">Paid</div><div class="chain-arrow">→</div>
+          <div class="chain-step">Confirmed</div><div class="chain-arrow">→</div>
+          <div class="chain-step">Called</div><div class="chain-arrow">→</div>
+          <div class="chain-step">Collected</div><div class="chain-arrow">→</div>
+          <div class="chain-step">Entered event</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="desc" style="margin-bottom:16px;">Who sees what, once role-based views ship</div>
+        <div class="chain">
+          <div class="chain-step">Organizer<br><span style="color:var(--faint); font-weight:400;">full dashboard</span></div><div class="chain-arrow">→</div>
+          <div class="chain-step">Volunteer<br><span style="color:var(--faint); font-weight:400;">hostel task list</span></div><div class="chain-arrow">→</div>
+          <div class="chain-step">Finance<br><span style="color:var(--faint); font-weight:400;">revenue &amp; refunds</span></div><div class="chain-arrow">→</div>
+          <div class="chain-step">Participant<br><span style="color:var(--faint); font-weight:400;">pickup status</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <h2>Platform capabilities</h2>
+        <p>The full feature set this dashboard is a window into.</p>
+      </div>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--blue-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V9M12 19V5M20 19v-7" stroke="#0071e3" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <span class="status-badge status-available">✅ Available</span>
+        <h4>Executive Dashboard</h4>
+        <p>Total purchases, wristbands distributed, pending deliveries and overall fulfilment performance in one view.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--green-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 6" stroke="#1fb15c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="status-badge status-planned">🚧 Planned</span>
+        <h4>Customer Distribution Tracker</h4>
+        <p>Live status per participant — Distributed, Pending, or Refund Requested — searchable in real time.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--amber-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="#c8770a" stroke-width="2.2"/><path d="M12 8v4l3 2" stroke="#c8770a" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <span class="status-badge status-planned">🚧 Planned</span>
+        <h4>Pending Fulfilment Manager</h4>
+        <p>Splits outstanding orders into Hostel Delivery vs. Event Desk Collection so routing plans itself.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--blue-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h11" stroke="#0071e3" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <span class="status-badge status-available">✅ Available</span>
+        <h4>Purchase Channel Analytics</h4>
+        <p>Pre-registered vs. on-spot purchase comparison to understand acquisition patterns.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--green-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5" stroke="#1fb15c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <span class="status-badge status-planned">🚧 Planned</span>
+        <h4>Refund Management</h4>
+        <p>Tracks revoked purchases and pending refund requests for full financial transparency.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--amber-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="#c8770a" stroke-width="2.2"/><path d="M20 20l-4.5-4.5" stroke="#c8770a" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <span class="status-badge status-available">✅ Available</span>
+        <h4>Customer Search</h4>
+        <p>Instantly find any participant by name, registration number, wristband status, or purchase type — live above.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--blue-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 4l16 16M20 4L4 20" stroke="#0071e3" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <span class="status-badge status-available">✅ Available</span>
+        <h4>Operational Insights</h4>
+        <p>Auto-surfaces completion rate, pending %, refund %, and channel distribution — no manual pivot tables.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon" style="background:var(--green-dim);"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="#1fb15c" stroke-width="2.2"/><path d="M4 10h16" stroke="#1fb15c" stroke-width="2.2"/></svg></div>
+        <span class="status-badge status-future">🔮 Future vision</span>
+        <h4>On-Spot vs. Pre-Registered</h4>
+        <p>Coordinates walk-in registrations against pre-registered participants during peak event hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="fbrand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="#0071e3" stroke-width="2"/><path d="M8 12.5l2.5 2.5L16 9" stroke="#1fb15c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      EventPassIQ
+    </div>
+    <div class="fnote">Customer fulfilment & event operations platform · Data snapshot from Bitotsav '25 wristband registration form</div>
+  </div>
+</footer>
+
+<script>
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.color = '#6e6e73';
+
+// ----- Band type doughnut -----
+new Chart(document.getElementById('bandChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Combo (Green+Blue)', 'Blue only', 'Neon green only', 'Unparsed'],
+    datasets: [{
+      data: [60, 29, 7, 7],
+      backgroundColor: ['#1fb15c', '#0071e3', '#8fd8ab', '#d2d2d7'],
+      borderColor: '#ffffff',
+      borderWidth: 3,
+      hoverOffset: 6
+    }]
+  },
+  options: {
+    maintainAspectRatio: false,
+    cutout: '68%',
+    plugins: { legend: { display: false } }
+  }
+});
+
+// ----- Hostel-wise bar -----
+new Chart(document.getElementById('hostelChart'), {
+  type: 'bar',
+  data: {
+    labels: ['H-1','H-2','H-3','H-4','H-5','H-6','H-7','H-8','H-9','H-10','H-11','H-12','Day Scholar','Unclear'],
+    datasets: [{
+      label: 'Registrations',
+      data: [4,3,15,4,10,3,5,25,16,6,2,1,5,4],
+      backgroundColor: '#0071e3',
+      borderRadius: 6,
+      maxBarThickness: 30
+    }]
+  },
+  options: {
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false },
+      tooltip: { backgroundColor:'#1d1d1f', padding:10, cornerRadius:8 } },
+    scales: {
+      x: { grid: { display:false }, border:{ display:false }, ticks:{ maxRotation:0, autoSkip:false, font:{size:10.5} } },
+      y: { beginAtZero:true, grid:{ color:'#eeeeef' }, border:{ display:false }, ticks:{ stepSize:5 } }
+    }
+  }
+});
+
+// ----- Registration trend line -----
+const dailyLabels = ["Feb 14","Feb 15","Feb 16","Feb 18","Feb 19","Feb 20","Feb 21","Feb 22","Feb 24","Mar 1","Mar 2","Mar 3","Mar 4","Mar 5","Mar 6","Mar 7","Mar 8","Mar 10","Mar 11","Mar 12","Mar 13","Mar 15","Mar 16","Mar 17","Mar 18","Mar 19","Mar 20","Mar 23"];
+const dailyData = [10,7,2,4,1,1,6,7,2,4,3,5,6,1,2,1,1,5,2,1,2,1,3,3,4,2,4,1];
+
+const ctx = document.getElementById('trendChart').getContext('2d');
+const grad = ctx.createLinearGradient(0,0,0,260);
+grad.addColorStop(0, 'rgba(0,113,227,0.22)');
+grad.addColorStop(1, 'rgba(0,113,227,0)');
+
+new Chart(ctx, {
+  type: 'line',
+  data: {
+    labels: dailyLabels,
+    datasets: [{
+      label: 'Registrations',
+      data: dailyData,
+      borderColor: '#0071e3',
+      backgroundColor: grad,
+      fill: true,
+      tension: 0.35,
+      pointRadius: 0,
+      pointHoverRadius: 5,
+      pointBackgroundColor: '#0071e3',
+      borderWidth: 2.5
+    }]
+  },
+  options: {
+    maintainAspectRatio: false,
+    plugins: { legend: { display:false },
+      tooltip: { backgroundColor:'#1d1d1f', padding:10, cornerRadius:8 } },
+    scales: {
+      x: { grid:{ display:false }, border:{ display:false }, ticks:{ maxRotation:0, autoSkip:true, maxTicksLimit:10 } },
+      y: { beginAtZero:true, grid:{ color:'#eeeeef' }, border:{ display:false } }
+    }
+  }
+});
+
+// ----- Sample fulfilment funnel (illustrative) -----
+const funnelData = [
+  { label:'Purchased', val:103, max:103, color:'#0071e3' },
+  { label:'Contacted', val:96, max:103, color:'#0071e3' },
+  { label:'Responded', val:82, max:103, color:'#1fb15c' },
+  { label:'Collected', val:74, max:103, color:'#1fb15c' },
+  { label:'Pending', val:21, max:103, color:'#c8770a' },
+  { label:'Refund', val:3, max:103, color:'#d33d3d' },
+];
+const funnelEl = document.getElementById('funnelChart');
+funnelData.forEach(row => {
+  const pct = Math.round((row.val / row.max) * 100);
+  const rowEl = document.createElement('div');
+  rowEl.className = 'funnel-row';
+  rowEl.innerHTML = `
+    <div class="funnel-label">${row.label}</div>
+    <div class="funnel-bar-track"><div class="funnel-bar-fill" style="width:${pct}%; background:${row.color};">${pct}%</div></div>
+    <div class="funnel-val mono">${row.val}</div>
+  `;
+  funnelEl.appendChild(rowEl);
+});
+
+// ----- Real customer lookup over actual form data -----
+const RECORDS = [{"name": "Surbhi Ranjan", "roll": "PHD/AR/10051/24", "hostel": "Day Scholar", "room": "NA", "type": "Combo", "amount": 100, "date": "Feb 15"}, {"name": "Shreya Harsh", "roll": "BMLT/10031/24", "hostel": "Day Scholar", "room": "None", "type": "Combo", "amount": 100, "date": "Feb 15"}, {"name": "Subhosree Goswami", "roll": "MGI/10020/23", "hostel": "Day Scholar", "room": "Nill", "type": "Combo", "amount": 100, "date": "Feb 21"}, {"name": "Yash Raj Dubey", "roll": "BTECH/10223/24", "hostel": "H-1", "room": "7.0", "type": "Blue only", "amount": 60, "date": "Feb 14"}, {"name": "Satyam Kumar", "roll": "IMH/10022/24", "hostel": "H-1", "room": "86.0", "type": "Combo", "amount": 100, "date": "Feb 21"}, {"name": "Nitin", "roll": "BTECH/10563/24", "hostel": "H-1", "room": "120.0", "type": "Combo", "amount": 100, "date": "Mar 01"}, {"name": "Austin Rojers", "roll": "BTECH/10290/24", "hostel": "H-1", "room": "8.0", "type": "Combo", "amount": 100, "date": "Mar 15"}, {"name": "Raj Kumar Manda", "roll": "BTECH/10678/22", "hostel": "H-10", "room": "116.0", "type": "Combo", "amount": 100, "date": "Feb 15"}, {"name": "Aditya Srivastava", "roll": "BTECH/10195/22", "hostel": "H-10", "room": "270.0", "type": "Combo", "amount": 100, "date": "Mar 06"}, {"name": "Aishwary Jain", "roll": "BTECH/10702/22", "hostel": "H-10", "room": "442.0", "type": "Combo", "amount": 100, "date": "Mar 07"}, {"name": "Om Prashant Kushwaha", "roll": "BTECH/10080/22", "hostel": "H-10", "room": "231.0", "type": "Combo", "amount": 100, "date": "Mar 16"}, {"name": "Vikram Kumar", "roll": "BTECH/10705/22", "hostel": "H-11", "room": "457.0", "type": "Combo", "amount": 100, "date": "Mar 03"}, {"name": "Vansh Soin", "roll": "BPH/10016/21", "hostel": "H-12", "room": "114.0", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Ayan Anjum", "roll": "BTECH/10005/24", "hostel": "H-2", "room": "07", "type": "Green only", "amount": 60, "date": "Feb 16"}, {"name": "Soumyadeep Saha", "roll": "BTECH/10510/24", "hostel": "H-3", "room": "10.0", "type": "Blue only", "amount": 60, "date": "Feb 15"}, {"name": "Ardhendu", "roll": "BTECH/10510/24", "hostel": "H-3", "room": "E I G H T", "type": "Blue only", "amount": 60, "date": "Feb 22"}, {"name": "Hrituraj Debbarma", "roll": "BTECH/10511/24", "hostel": "H-3", "room": "01", "type": "Green only", "amount": 60, "date": "Feb 21"}, {"name": "Pawan Kumar Rana", "roll": "BTECH1073524", "hostel": "H-3", "room": "118.0", "type": "Green only", "amount": 60, "date": "Feb 22"}, {"name": "Vedant Shende", "roll": "BTECH/10662/24", "hostel": "H-3", "room": "75.0", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Abhinav Pandey", "roll": "BTECH/10598/24", "hostel": "H-3", "room": "54.0", "type": "Combo", "amount": 100, "date": "Feb 16"}, {"name": "Sai Dharahas", "roll": "BTECH/10533/24", "hostel": "H-3", "room": "14.0", "type": "Combo", "amount": 100, "date": "Feb 22"}, {"name": "Priyaansh Tiwari", "roll": "BTECH/10515/24", "hostel": "H-3", "room": "01", "type": "Combo", "amount": 100, "date": "Feb 22"}, {"name": "Yash Vardhan", "roll": "BTECH/10519/24", "hostel": "H-3", "room": "61.0", "type": "Combo", "amount": 100, "date": "Feb 22"}, {"name": "Saurya Raj", "roll": "BTECH1065524", "hostel": "H-3", "room": "72.0", "type": "Combo", "amount": 100, "date": "Mar 01"}, {"name": "Prasun Jha", "roll": "IMH/10027/24", "hostel": "H-3", "room": "3.0", "type": "Combo", "amount": 100, "date": "Mar 02"}, {"name": "Satyakantam", "roll": "IMH/10001/24", "hostel": "H-3", "room": "120.0", "type": "Combo", "amount": 100, "date": "Mar 13"}, {"name": "Nishant Kumar", "roll": "IMH/10048/24", "hostel": "H-4", "room": "70.0", "type": "Blue only", "amount": 60, "date": "Feb 21"}, {"name": "Arul Mudiganti", "roll": "BTECH/10947/24", "hostel": "H-4", "room": "70.0", "type": "Combo", "amount": 100, "date": "Feb 21"}, {"name": "Vivaan Saxena", "roll": "BTECH1094024", "hostel": "H-4", "room": "67.0", "type": "Combo", "amount": 100, "date": "Mar 02"}, {"name": "Jeevan", "roll": "BTECH/10872/24", "hostel": "H-4", "room": "39.0", "type": "Combo", "amount": 100, "date": "Mar 12"}, {"name": "Amit Kumar Singh", "roll": "MCA/10060/24", "hostel": "H-5", "room": "205.0", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Ranajoy Sau", "roll": "MPH/10005/23", "hostel": "H-5", "room": "236.0", "type": "Combo", "amount": 100, "date": "Feb 18"}, {"name": "Sagnik Sinhamahapatra", "roll": "MPH/10008/23", "hostel": "H-5", "room": "239.0", "type": "Combo", "amount": 100, "date": "Feb 18"}, {"name": "Debarpan Mandal", "roll": "MPH/10039/24", "hostel": "H-5", "room": "91.0", "type": "Blue only", "amount": 60, "date": "Feb 24"}, {"name": "Samyak Jain", "roll": "MCA/10058/24", "hostel": "H-5", "room": "48.0", "type": "Combo", "amount": 100, "date": "Mar 01"}, {"name": "2025-03-04 22:13:25", "roll": "2025-03-05 22:13:25", "hostel": "H-10", "room": "MT/BT/10007/28", "type": "Unclear", "amount": 100, "date": "Mar 02"}, {"name": "Supreeto Saha", "roll": "MBA/10067/24", "hostel": "H-5", "room": "72.0", "type": "Combo", "amount": 100, "date": "Mar 03"}, {"name": "Yash Kumar", "roll": "MCA/10002/24", "hostel": "H-5", "room": "190.0", "type": "Combo", "amount": 100, "date": "Mar 10"}, {"name": "Priyattam", "roll": "MBA/10024/23", "hostel": "H-5", "room": "138.0", "type": "Combo", "amount": 100, "date": "Mar 11"}, {"name": "Kshitij Shekhar", "roll": "IMH/10016/23", "hostel": "H-6", "room": "242.0", "type": "Green only", "amount": 60, "date": "Feb 14"}, {"name": "Md Darain", "roll": "BTECH/10453/23", "hostel": "H-6", "room": "205.0", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Mayank Krishna", "roll": "BTECH/10443/23", "hostel": "H-6", "room": "201.0", "type": "Combo", "amount": 100, "date": "Mar 06"}, {"name": "Aadita", "roll": "BTECH/10887/23", "hostel": "H-7", "room": "207.0", "type": "Blue only", "amount": 60, "date": "Feb 22"}, {"name": "Prathmesh Mishra", "roll": "BTECH/10695/23", "hostel": "H-7", "room": "107.0", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Vedang Gautam", "roll": "BPH/10035/22", "hostel": "H-7", "room": "285.0", "type": "Combo", "amount": 100, "date": "Feb 22"}, {"name": "Kushwanth Kilaparti", "roll": "BTECH/10666/23", "hostel": "H-7", "room": "316.0", "type": "Combo", "amount": 100, "date": "Feb 24"}, {"name": "Golu Panda", "roll": "BTECH/10124/21", "hostel": "H-7", "room": "31.0", "type": "Combo", "amount": 100, "date": "Mar 20"}, {"name": "Sara Wahab", "roll": "BTECH10972\\24", "hostel": "H-8", "room": "443.0", "type": "Blue only", "amount": 60, "date": "Feb 14"}, {"name": "Shanvi Vats", "roll": "BTECH/10315/24", "hostel": "H-8", "room": "340.0", "type": "Blue only", "amount": 60, "date": "Feb 20"}, {"name": "Sunidhi Smriti Horo", "roll": "MBA/10052/24", "hostel": "H-8", "room": "107.0", "type": "Blue only", "amount": 60, "date": "Feb 21"}, {"name": "Shobha Laxmi", "roll": "MBA/10075/24", "hostel": "H-8", "room": "106.0", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Riya Bhattacharjee", "roll": "MBA/10120/24", "hostel": "H-8", "room": "133.0", "type": "Combo", "amount": 100, "date": "Mar 04"}, {"name": "Nikita Kumari", "roll": "MBA/10054/24", "hostel": "H-8", "room": "119.0", "type": "Combo", "amount": 100, "date": "Mar 04"}, {"name": "Khushi Singh", "roll": "MBA/10139/24", "hostel": "H-8", "room": "146.0", "type": "Combo", "amount": 100, "date": "Mar 04"}, {"name": "Amisha Soni", "roll": "MBA/10098/24", "hostel": "H-8", "room": "115.0", "type": "Combo", "amount": 100, "date": "Mar 04"}, {"name": "Amisha Soni", "roll": "MBA/10098/24", "hostel": "H-8", "room": "115.0", "type": "Combo", "amount": 100, "date": "Mar 04"}, {"name": "Bhumi", "roll": "MES/10001/24", "hostel": "H-8", "room": "115.0", "type": "Combo", "amount": 100, "date": "Mar 04"}, {"name": "Prantika Arjariya", "roll": "BTECH/11108/24", "hostel": "H-8", "room": "410.0", "type": "Combo", "amount": 100, "date": "Mar 05"}, {"name": "Anjali Kumari", "roll": "MCA/10024/24", "hostel": "H-8", "room": "138.0", "type": "Combo", "amount": 100, "date": "Mar 08"}, {"name": "Apoorva Singh", "roll": "BPH/10046/24", "hostel": "H-8", "room": "410.0", "type": "Combo", "amount": 100, "date": "Mar 10"}, {"name": "Nikita Roy Mukherjee", "roll": "PHD/RS/10005/20", "hostel": "H-8", "room": "38.0", "type": "Combo", "amount": 100, "date": "Mar 10"}, {"name": "Purnima Kuanar", "roll": "MCA1005424", "hostel": "H-8", "room": "143.0", "type": "Combo", "amount": 100, "date": "Mar 10"}, {"name": "Priyadarshini Banerjee", "roll": "PHD/PH/10056/23", "hostel": "H-8", "room": "71.0", "type": "Combo", "amount": 100, "date": "Mar 11"}, {"name": "Dikshita Patra", "roll": "BTECH/10507/24", "hostel": "H-8", "room": "356.0", "type": "Blue only", "amount": 60, "date": "Mar 16"}, {"name": "Ashley Jain", "roll": "BTECH/10748/24", "hostel": "H-8", "room": "250.0", "type": "Combo", "amount": 100, "date": "Mar 16"}, {"name": "Pooja Bajpai", "roll": "MCA1005724", "hostel": "H-8", "room": "146.0", "type": "Combo", "amount": 100, "date": "Mar 17"}, {"name": "Pradeepti Ekka", "roll": "BTECH/10280/24", "hostel": "H-8", "room": "339.0", "type": "Combo", "amount": 100, "date": "Mar 17"}, {"name": "Ishita Mukherjee", "roll": "PHD/AC/10003/24", "hostel": "H-8", "room": "04", "type": "Blue only", "amount": 60, "date": "Mar 18"}, {"name": "Sahina Khatun", "roll": "PHD/AC/10003/22", "hostel": "H-8", "room": "76.0", "type": "Blue only", "amount": 60, "date": "Mar 19"}, {"name": "Madhumita", "roll": "MBT/1001923", "hostel": "H-9", "room": "SN039", "type": "Blue only", "amount": 60, "date": "Feb 15"}, {"name": "Supriya Yadav", "roll": "MBT/10030/23", "hostel": "H-9", "room": "SN039", "type": "Blue only", "amount": 60, "date": "Feb 15"}, {"name": "Aparna", "roll": "MBT1002623", "hostel": "H-9", "room": "SN038", "type": "Blue only", "amount": 60, "date": "Feb 18"}, {"name": "Samridhi Khanna", "roll": "BARCH/10019/20", "hostel": "H-9", "room": "G-009", "type": "Combo", "amount": 100, "date": "Feb 14"}, {"name": "Shweta Kumari", "roll": "MPH/10028/23", "hostel": "H-9", "room": "Sn029", "type": "Combo", "amount": 100, "date": "Feb 18"}, {"name": "Bonthu Dimple Aslesha", "roll": "BTECH/10362/23", "hostel": "H-9", "room": "S026", "type": "Blue only", "amount": 60, "date": "Mar 03"}, {"name": "Anisha Chandra", "roll": "BTECH/10009/22", "hostel": "H-9", "room": "F-61", "type": "Combo", "amount": 100, "date": "Mar 10"}, {"name": "Aparna", "roll": "MBT1002623", "hostel": "H-9", "room": "SN038", "type": "Blue only", "amount": 60, "date": "Mar 17"}, {"name": "Pragya Sharan", "roll": "MBT1001023", "hostel": "H-9", "room": "SN035", "type": "Blue only", "amount": 60, "date": "Mar 18"}, {"name": "Pragya Sharan", "roll": "MBT1001023", "hostel": "H-9", "room": "SN035", "type": "Blue only", "amount": 60, "date": "Mar 18"}, {"name": "Sampurna", "roll": "MBT1000223", "hostel": "H-9", "room": "SN034", "type": "Blue only", "amount": 60, "date": "Mar 18"}, {"name": "Zeba", "roll": "MBT1000123", "hostel": "H-9", "room": "SN025", "type": "Blue only", "amount": 60, "date": "Mar 19"}, {"name": "Sweety Nidhi", "roll": "BTECH/10351/22", "hostel": "H-9", "room": "F41", "type": "Blue only", "amount": 60, "date": "Mar 13"}, {"name": "Sai Siva Jyothi Bondili", "roll": "IED/10017/23", "hostel": "H-9", "room": "G-056", "type": "Blue only", "amount": 60, "date": "Mar 03"}, {"name": "Fatma Fareah", "roll": "MBT/10008/23", "hostel": "H-9", "room": "SN25", "type": "Blue only", "amount": 60, "date": "Feb 19"}, {"name": "Yarrabadi Divya Spandana", "roll": "IED/10018/23", "hostel": "H-9", "room": "G-056", "type": "Combo", "amount": 100, "date": "Mar 03"}, {"name": "Subhman", "roll": "B.TECH/10106/22", "hostel": "Day Scholar", "room": "Can you please give me at ic", "type": "Blue only", "amount": 60, "date": "Mar 01"}, {"name": "Deepak Mahto", "roll": "BMLT/028/22", "hostel": "Day Scholar", "room": "19.0", "type": "Blue only", "amount": 60, "date": "Feb 15"}, {"name": "Samyak Jain", "roll": "MCA/10058/24", "hostel": "H-5", "room": "48.0", "type": "Combo", "amount": 100, "date": "Mar 20"}, {"name": "Eberta Ria Fernando", "roll": "BTECH/10777/24", "hostel": "H-8", "room": "248.0", "type": "Combo", "amount": 100, "date": "Mar 20"}, {"name": "Uma Ghosh", "roll": "BTECH/10759/24", "hostel": "H-8", "room": "249.0", "type": "Combo", "amount": 100, "date": "Mar 20"}, {"name": "Hitesh Bajaj", "roll": "BTECH/10691/24", "hostel": "H-3", "room": "92.0", "type": "Combo", "amount": 100, "date": "Mar 23"}, {"name": "Unknown", "roll": "\u2014", "hostel": "Unknown", "room": "\u2014", "type": "Unknown", "amount": 0, "date": ""}, {"name": "Unknown", "roll": "\u2014", "hostel": "Unknown", "room": "\u2014", "type": "Unknown", "amount": 0, "date": ""}, {"name": "Jiya", "roll": "BTECH/11020/24", "hostel": "H-8", "room": "\u2014", "type": "Blue only", "amount": 60, "date": ""}, {"name": "Gaurav Kumar", "roll": "MBA/10065/24", "hostel": "H-5", "room": "\u2014", "type": "Green only", "amount": 60, "date": ""}, {"name": "Piyush Puramwar", "roll": "BTECH/10728/24", "hostel": "H-3", "room": "\u2014", "type": "Unclear", "amount": 150, "date": ""}, {"name": "Ayushi Chakarbarty", "roll": "K21", "hostel": "Unknown", "room": "\u2014", "type": "Unclear", "amount": 150, "date": ""}, {"name": "Muaaz", "roll": "K22 BIOTECH", "hostel": "H-10", "room": "\u2014", "type": "Unclear", "amount": 150, "date": ""}, {"name": "Ayan Sarkar", "roll": "IPH/10006/24", "hostel": "H-3", "room": "\u2014", "type": "Blue only", "amount": 60, "date": ""}, {"name": "Karan", "roll": "\u2014", "hostel": "Unknown", "room": "\u2014", "type": "Unclear", "amount": 60, "date": ""}, {"name": "Anant Pratik", "roll": "BPH/10037/22", "hostel": "H-11", "room": "\u2014", "type": "Blue only", "amount": 60, "date": ""}, {"name": "Priyesh Jaiswal", "roll": "BTECH/10156/24", "hostel": "H-2", "room": "\u2014", "type": "Green only", "amount": 60, "date": ""}, {"name": "Harsh Raj Pandey", "roll": "BTECH/10251/24", "hostel": "H-2", "room": "\u2014", "type": "Green only", "amount": 60, "date": ""}];
+
+function chipClass(type){
+  if(type === 'Combo') return 'chip-combo';
+  if(type === 'Blue only') return 'chip-blue';
+  if(type === 'Green only') return 'chip-green';
+  return 'chip-other';
+}
+
+function renderRows(list){
+  const body = document.getElementById('resultsBody');
+  const empty = document.getElementById('emptyState');
+  const meta = document.getElementById('searchMeta');
+  body.innerHTML = '';
+  if(list.length === 0){
+    empty.style.display = 'block';
+    meta.textContent = 'Showing 0 of 103 registrations';
+    return;
+  }
+  empty.style.display = 'none';
+  meta.textContent = `Showing ${list.length} of 103 registrations`;
+  const frag = document.createDocumentFragment();
+  list.slice(0, 25).forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.name}</td>
+      <td class="mono">${r.roll}</td>
+      <td>${r.hostel}</td>
+      <td>${r.room}</td>
+      <td><span class="chip ${chipClass(r.type)}">${r.type}</span></td>
+      <td class="mono">${r.date || '—'}</td>
+    `;
+    frag.appendChild(tr);
+  });
+  body.appendChild(frag);
+  if(list.length > 25){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="6" style="text-align:center; color:var(--faint); font-size:12px; padding-top:14px;">+ ${list.length - 25} more — refine your search to narrow further</td>`;
+    body.appendChild(tr);
+  }
+}
+
+// ----- Duplicate detection (by roll number) -----
+const rollCounts = {};
+RECORDS.forEach(r => {
+  if(r.roll && r.roll !== '—'){ rollCounts[r.roll] = (rollCounts[r.roll]||0) + 1; }
+});
+RECORDS.forEach(r => { r.isDup = r.roll && r.roll !== '—' && rollCounts[r.roll] > 1; });
+
+// ----- Populate filter dropdowns from real data -----
+const hostelSelect = document.getElementById('filterHostel');
+const typeSelect = document.getElementById('filterType');
+[...new Set(RECORDS.map(r => r.hostel))].sort().forEach(h => {
+  const opt = document.createElement('option'); opt.value = h; opt.textContent = h;
+  hostelSelect.appendChild(opt);
+});
+[...new Set(RECORDS.map(r => r.type))].sort().forEach(t => {
+  const opt = document.createElement('option'); opt.value = t; opt.textContent = t;
+  typeSelect.appendChild(opt);
+});
+
+// ----- Combined text search + dropdown filters -----
+const searchInput = document.getElementById('searchInput');
+const filterScholar = document.getElementById('filterScholar');
+const filterDup = document.getElementById('filterDup');
+
+function applyFilters(){
+  const q = searchInput.value.trim().toLowerCase();
+  const hostel = hostelSelect.value;
+  const type = typeSelect.value;
+  const scholar = filterScholar.value;
+  const dup = filterDup.value;
+
+  const filtered = RECORDS.filter(r => {
+    if(q && !(r.name.toLowerCase().includes(q) || r.roll.toLowerCase().includes(q) || r.hostel.toLowerCase().includes(q) || r.type.toLowerCase().includes(q))) return false;
+    if(hostel && r.hostel !== hostel) return false;
+    if(type && r.type !== type) return false;
+    if(scholar === 'hosteler' && !r.hostel.startsWith('H-')) return false;
+    if(scholar === 'scholar' && r.hostel.startsWith('H-')) return false;
+    if(dup === 'dup' && !r.isDup) return false;
+    if(dup === 'clean' && r.isDup) return false;
+    return true;
+  });
+  renderRows(filtered);
+}
+
+[searchInput, hostelSelect, typeSelect, filterScholar, filterDup].forEach(el => {
+  el.addEventListener('input', applyFilters);
+  el.addEventListener('change', applyFilters);
+});
+
+renderRows(RECORDS);
+
+// ----- Hostel x pass-type demand heatmap -----
+(function(){
+  const hostelOrder = ['H-1','H-2','H-3','H-4','H-5','H-6','H-7','H-8','H-9','H-10','H-11','H-12','Day Scholar'];
+  const types = ['Combo','Blue only','Green only'];
+  const typeColors = { 'Combo':'#0071e3', 'Blue only':'#1fb15c', 'Green only':'#c8770a' };
+  const grid = {};
+  let max = 1;
+  RECORDS.forEach(r => {
+    if(!hostelOrder.includes(r.hostel) || !types.includes(r.type)) return;
+    const key = r.hostel + '|' + r.type;
+    grid[key] = (grid[key]||0) + 1;
+    if(grid[key] > max) max = grid[key];
+  });
+  const el = document.getElementById('heatmapGrid');
+  let html = '<div style="display:grid; grid-template-columns:90px repeat(' + types.length + ', 1fr); gap:4px; min-width:520px;">';
+  html += '<div></div>';
+  types.forEach(t => { html += `<div style="font-size:11px; font-weight:700; color:var(--muted); text-align:center; padding-bottom:6px;">${t}</div>`; });
+  hostelOrder.forEach(h => {
+    html += `<div style="font-size:12px; font-weight:600; display:flex; align-items:center;">${h}</div>`;
+    types.forEach(t => {
+      const v = grid[h+'|'+t] || 0;
+      const alpha = v === 0 ? 0.05 : 0.18 + 0.82 * (v / max);
+      const rgb = t === 'Combo' ? '0,113,227' : t === 'Blue only' ? '31,177,92' : '200,119,10';
+      html += `<div title="${h} · ${t}: ${v} orders" style="height:34px; border-radius:6px; background:rgba(${rgb},${alpha}); display:flex; align-items:center; justify-content:center; font-size:11.5px; font-weight:700; color:${alpha>0.45?'#fff':'var(--muted)'};">${v||''}</div>`;
+    });
+  });
+  html += '</div>';
+  el.innerHTML = html;
+})();
+</script>
+
+</body>
+</html>

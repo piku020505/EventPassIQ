@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "generated": "2025-03-24T00:00:00Z",
+    "source": "registrations.csv",
+    "totalRows": 103,
+    "cleanRows": 94,
+    "duplicatePairs": 5,
+    "unreadableHostel": 4
+  },
+  "summary": {
+    "totalRegistrations": 103,
+    "totalWristbands": 156,
+    "totalRevenue": 8770,
+    "averageOrderValue": 85,
+    "dataQualityScore": 91.3,
+    "duplicateRate": 9.7,
+    "hostelerShare": 95.1
+  },
+  "passTypeCounts": {
+    "combo": 60,
+    "blue":  29,
+    "green":  7,
+    "unparsed": 7
+  },
+  "hostelCounts": {
+    "H-1": 7,  "H-2": 6,  "H-3": 15, "H-4": 5,
+    "H-5": 10, "H-6": 3,  "H-7": 9,  "H-8": 25,
+    "H-9": 16, "Day Scholar": 5, "Unknown": 2
+  },
+  "hostelRevenue": {
+    "H-8": 2220, "H-9": 1440, "H-3": 1350, "H-5": 900,
+    "H-7": 810,  "H-1": 630,  "H-2": 540,  "H-4": 450,
+    "H-6": 270,  "Day Scholar": 160
+  },
+  "dailyTrend": [
+    { "date": "2025-02-14", "count": 10 },
+    { "date": "2025-02-16", "count": 4  },
+    { "date": "2025-02-18", "count": 6  },
+    { "date": "2025-02-20", "count": 5  },
+    { "date": "2025-02-22", "count": 3  },
+    { "date": "2025-02-24", "count": 7  },
+    { "date": "2025-02-26", "count": 8  },
+    { "date": "2025-02-28", "count": 5  },
+    { "date": "2025-03-02", "count": 4  },
+    { "date": "2025-03-05", "count": 9  },
+    { "date": "2025-03-08", "count": 6  },
+    { "date": "2025-03-10", "count": 4  },
+    { "date": "2025-03-12", "count": 8  },
+    { "date": "2025-03-15", "count": 11 },
+    { "date": "2025-03-18", "count": 6  },
+    { "date": "2025-03-20", "count": 4  },
+    { "date": "2025-03-23", "count": 3  }
+  ],
+  "duplicates": [
+    { "rollNumber": "BTECH/10510/24", "count": 2 },
+    { "rollNumber": "MCA/10058/24",   "count": 2 },
+    { "rollNumber": "MBA/10098/24",   "count": 2 },
+    { "rollNumber": "MBT/10011/24",   "count": 2 },
+    { "rollNumber": "MBT/10024/24",   "count": 2 }
+  ],
+  "records": []
+}
