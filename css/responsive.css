@@ -1,0 +1,62 @@
+/* =========================================================
+   EventPassIQ — Responsive / Media Query Overrides
+   responsive.css
+   ========================================================= */
+
+/* ── Tablet: ≤ 960px ── */
+@media (max-width: 960px) {
+  h1.headline          { font-size: 36px; }
+  .hero-grid           { grid-template-columns: 1fr; }
+  .band-stage          { height: 260px; }
+  .kpi-grid            { grid-template-columns: repeat(2,1fr); }
+  .two-col             { grid-template-columns: 1fr; }
+  .insight-grid        { grid-template-columns: 1fr; }
+  .feat-grid           { grid-template-columns: repeat(2,1fr); }
+  .exec-list           { grid-template-columns: repeat(2,1fr); }
+  .dist-grid           { grid-template-columns: 1fr; }
+  .vol-grid            { grid-template-columns: repeat(2,1fr); }
+  .navlinks            { display: none; }
+  .funnel-row          { grid-template-columns: 100px 1fr 46px; gap: 8px; }
+  .wrap                { padding: 0 20px; }
+}
+
+/* ── Large Mobile: ≤ 640px ── */
+@media (max-width: 640px) {
+  h1.headline          { font-size: 28px; }
+  header.hero          { padding: 56px 0 36px; }
+  p.subhead            { font-size: 15px; }
+  .kpi-grid            { grid-template-columns: 1fr; }
+  .exec-list           { grid-template-columns: 1fr; }
+  .feat-grid           { grid-template-columns: 1fr; }
+  .vol-grid            { grid-template-columns: 1fr; }
+  .dist-grid           { grid-template-columns: 1fr; }
+  .insight-grid        { grid-template-columns: 1fr; }
+  .hero-ctas           { flex-direction: column; align-items: flex-start; }
+  .search-box          { flex-direction: column; }
+  .search-box input    { border-radius: 12px; }
+  .search-box button   { border-radius: 12px; }
+  .full-panel          { padding: 20px 16px; }
+  .panel               { padding: 18px 16px; }
+  .exec-panel          { padding: 24px 20px; }
+  .funnel-row          { grid-template-columns: 80px 1fr 40px; gap: 6px; }
+}
+
+/* ── Small Mobile: ≤ 400px ── */
+@media (max-width: 400px) {
+  h1.headline          { font-size: 24px; }
+  .kpi-card .value     { font-size: 24px; }
+  .insight-card .big   { font-size: 22px; }
+  .exec-item .n        { font-size: 20px; }
+  .wrap                { padding: 0 14px; }
+}
+
+/* ── Print ── */
+@media print {
+  nav, footer, .hero-ctas, .search-box { display: none !important; }
+  body           { background: #fff !important; color: #000 !important; }
+  .kpi-card,
+  .panel,
+  .full-panel,
+  .insight-card,
+  .rec-card      { box-shadow: none !important; border: 1px solid #ccc !important; }
+}

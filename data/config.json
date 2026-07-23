@@ -1,0 +1,31 @@
+{
+  "event": {
+    "name": "Bitotsav '25",
+    "shortName": "Bitotsav25",
+    "date": "2025-03-28",
+    "registrationOpen":  "2025-02-14",
+    "registrationClose": "2025-03-23",
+    "venue": "NIT Durgapur Campus"
+  },
+  "wristband": {
+    "capacity": 200,
+    "types": {
+      "combo": { "label": "Combo — Green + Blue", "units": 2, "price": 100 },
+      "blue":  { "label": "Blue only",            "units": 1, "price": 60  },
+      "green": { "label": "Neon Green only",       "units": 1, "price": 60  }
+    }
+  },
+  "ml": {
+    "duplicate_threshold": 0.85,
+    "demand_model_path": "ml/models/demand_model.pkl",
+    "dedup_model_path":  "ml/models/dedup_model.pkl"
+  },
+  "api": {
+    "base_url": "http://localhost:5000",
+    "timeout_ms": 5000
+  },
+  "ui": {
+    "refresh_interval_seconds": 60,
+    "date_format": "DD MMM YYYY"
+  }
+}

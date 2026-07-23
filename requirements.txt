@@ -1,0 +1,20 @@
+# Top-level requirements for EventPassIQ (backend + ML)
+# Install with: pip install -r requirements.txt
+
+# ── Web Framework ──────────────────────────────────────────────
+flask>=3.0.0
+flask-cors>=4.0.0
+gunicorn>=21.2.0
+
+# ── Data Processing ────────────────────────────────────────────
+pandas>=2.2.0
+numpy>=1.26.0
+openpyxl>=3.1.0          # For reading .xlsx registration exports
+
+# ── Machine Learning ───────────────────────────────────────────
+scikit-learn>=1.4.0
+joblib>=1.3.0
+
+# ── Utilities ──────────────────────────────────────────────────
+python-dotenv>=1.0.0
+requests>=2.31.0
