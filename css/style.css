@@ -1,0 +1,150 @@
+/* =========================================================
+   EventPassIQ — Global Design Tokens & Base Styles
+   style.css
+   ========================================================= */
+
+/* ── Custom Properties ── */
+:root {
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --faint: #98989d;
+  --hairline: #d2d2d7;
+  --blue: #0071e3;
+  --blue-dim: #e8f1fd;
+  --green: #1fb15c;
+  --green-dim: #e5f8ee;
+  --amber: #c8770a;
+  --amber-dim: #fdf1e0;
+  --red: #d33d3d;
+  --red-dim: #fbe9e9;
+  --sample-bg: #fbfaf6;
+  --sample-line: #e4dfc9;
+  --sample-ink: #8a7a2f;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+  --radius-sm: 10px;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px -12px rgba(0,0,0,.08);
+  --shadow-2: 0 2px 6px rgba(0,0,0,.05), 0 24px 48px -20px rgba(0,0,0,.14);
+}
+
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+/* ── Base Typography ── */
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4, .display {
+  font-family: 'Manrope', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+.mono { font-family: 'IBM Plex Mono', monospace; letter-spacing: -0.01em; }
+
+/* ── Layout ── */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+/* ── Links & Interactive ── */
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; }
+button { font-family: inherit; cursor: pointer; }
+input { font-family: inherit; }
+
+/* ── Utility: Source Badges ── */
+.src-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 99px;
+}
+
+.src-live { background: var(--green-dim); color: #0e7a3a; }
+.src-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0e7a3a; }
+.src-sample { background: #f3efdd; color: var(--sample-ink); }
+.src-sample::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sample-ink); }
+
+/* ── Utility: Pill Flags ── */
+.pill-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  margin-bottom: 12px;
+}
+.flag-amber { background: var(--amber-dim); color: var(--amber); }
+.flag-green { background: var(--green-dim); color: var(--green); }
+.flag-blue  { background: var(--blue-dim);  color: var(--blue);  }
+.flag-red   { background: var(--red-dim);   color: var(--red);   }
+
+/* ── Utility: Chips ── */
+.chip { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+.chip-combo { background: var(--blue-dim); color: var(--blue); }
+.chip-blue  { background: #e8f1fd; color: #0058b8; }
+.chip-green { background: var(--green-dim); color: var(--green); }
+.chip-other { background: #f0f0f1; color: var(--muted); }
+
+/* ── Utility: Buttons ── */
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  padding: 13px 22px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-block;
+  border: none;
+  transition: opacity .2s;
+}
+.btn-primary:hover { opacity: .8; }
+
+.btn-ghost {
+  color: var(--ink);
+  padding: 13px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--hairline);
+  border-radius: 99px;
+  background: none;
+  transition: border-color .2s;
+}
+.btn-ghost:hover { border-color: var(--ink); }
+
+/* ── Section Shell ── */
+section { padding: 48px 0; }
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 26px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.section-head h2 { font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
+.section-head p  { font-size: 14px; color: var(--muted); max-width: 480px; }
+.tag-num { font-size: 12px; color: var(--faint); font-weight: 600; font-family: 'IBM Plex Mono', monospace; }
+
+/* ── Footer ── */
+footer {
+  border-top: 1px solid var(--hairline);
+  padding: 40px 0 56px;
+  margin-top: 24px;
+}
+footer .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+footer .fnote { font-size: 12px; color: var(--faint); }
+footer .fbrand { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }

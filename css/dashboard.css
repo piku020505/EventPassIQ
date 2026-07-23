@@ -1,0 +1,295 @@
+/* =========================================================
+   EventPassIQ — Dashboard Component Styles
+   dashboard.css
+   ========================================================= */
+
+/* ── Navigation ── */
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(245,245,247,0.78);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--hairline);
+}
+nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; }
+.brand-mark { width: 20px; height: 20px; }
+.navlinks { display: flex; gap: 24px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.navlinks a:hover { color: var(--ink); }
+.navlinks span.dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  margin-right: 6px;
+  box-shadow: 0 0 0 3px var(--green-dim);
+}
+
+/* ── Hero ── */
+header.hero { padding: 88px 0 56px; }
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+  background: var(--blue-dim);
+  padding: 6px 12px;
+  border-radius: 99px;
+  margin-bottom: 22px;
+  letter-spacing: .01em;
+}
+.hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+h1.headline {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+h1.headline .accent-blue  { color: var(--blue); }
+h1.headline .accent-green { color: var(--green); }
+p.subhead { font-size: 18px; color: var(--muted); max-width: 480px; margin-bottom: 32px; line-height: 1.55; }
+.hero-ctas { display: flex; gap: 12px; align-items: center; margin-bottom: 36px; }
+.hero-meta { display: flex; gap: 26px; font-size: 12.5px; color: var(--faint); flex-wrap: wrap; }
+.hero-meta b { color: var(--ink); font-weight: 600; }
+
+/* ── Wristband Stage Graphic ── */
+.band-stage { position: relative; height: 400px; display: flex; align-items: center; justify-content: center; }
+.band-card {
+  position: absolute;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  padding: 22px 24px;
+  width: 200px;
+}
+.band-card .k { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+.band-card .v { font-size: 30px; font-weight: 800; font-family: 'Manrope', sans-serif; }
+.band-card.top    { top: 6px;   left: 6px;  transform: rotate(-4deg); }
+.band-card.bottom { bottom: 10px; right: 0; transform: rotate(3deg); }
+
+/* ── Executive Summary Panel ── */
+.exec-panel {
+  background: var(--ink);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 36px 40px;
+  box-shadow: var(--shadow-2);
+}
+.exec-panel .src-badge { background: rgba(255,255,255,.12); color: #bcefd2; }
+.exec-panel .src-badge::before { background: #4ee395; }
+.exec-panel h2 { font-size: 22px; font-weight: 800; margin: 16px 0 18px; color: #fff; }
+.exec-list { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-top: 22px; }
+.exec-item { border-top: 1px solid rgba(255,255,255,.16); padding-top: 14px; }
+.exec-item .n { font-size: 26px; font-weight: 800; font-family: 'Manrope', sans-serif; margin-bottom: 4px; }
+.exec-item .t { font-size: 12.5px; color: rgba(255,255,255,.65); line-height: 1.5; }
+
+/* ── KPI Strip ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+.kpi-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid rgba(0,0,0,.02);
+}
+.kpi-card .label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.kpi-card .swatch { width: 9px; height: 9px; border-radius: 3px; }
+.kpi-card .value { font-size: 32px; font-weight: 800; font-family: 'Manrope', sans-serif; margin-bottom: 6px; }
+.kpi-card .sub { font-size: 12.5px; color: var(--faint); }
+
+/* ── Two-Column Layout ── */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.panel {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid rgba(0,0,0,.02);
+}
+.panel h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.panel .desc { font-size: 12.5px; color: var(--muted); margin-bottom: 20px; }
+
+/* ── Legend Rows ── */
+.legend-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-top: 1px solid var(--hairline); font-size: 13.5px; }
+.legend-row:first-of-type { border-top: none; }
+.legend-key { display: flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 500; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-val { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--muted); font-size: 12.5px; }
+
+/* ── Wristband Bars ── */
+.wband-bar { position: relative; height: 26px; border-radius: 99px; background: var(--bg); overflow: hidden; margin: 4px 0 2px; }
+.wband-fill {
+  height: 100%;
+  border-radius: 99px;
+  position: relative;
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 2px, transparent 2px 11px);
+}
+
+/* ── Full-Width Chart Panel ── */
+.full-panel {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid rgba(0,0,0,.02);
+}
+.chart-wrap { position: relative; }
+
+/* ── Insight Cards ── */
+.insight-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.insight-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid rgba(0,0,0,.02);
+}
+.insight-card .big { font-size: 26px; font-weight: 800; font-family: 'Manrope', sans-serif; margin-bottom: 4px; }
+.insight-card .lbl { font-size: 13px; font-weight: 600; margin-bottom: 10px; }
+.insight-card .txt { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* ── Recommendation Cards ── */
+.rec-list { display: flex; flex-direction: column; gap: 12px; }
+.rec-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-1);
+  border: 1px solid rgba(0,0,0,.02);
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.rec-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+.rec-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue);
+  background: var(--blue-dim);
+  width: 26px; height: 26px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rec-card h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.rec-card p  { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+/* ── Search ── */
+.search-box { display: flex; gap: 10px; margin-bottom: 18px; }
+.search-box input {
+  flex: 1;
+  padding: 13px 18px;
+  border-radius: 99px;
+  border: 1px solid var(--hairline);
+  font-size: 14px;
+  background: var(--bg);
+  outline: none;
+  transition: border-color .2s, background .2s;
+}
+.search-box input:focus { border-color: var(--blue); background: #fff; }
+.search-box button {
+  padding: 13px 22px;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+}
+.search-meta { font-size: 12px; color: var(--faint); margin-bottom: 14px; }
+.empty-state { padding: 32px; text-align: center; color: var(--faint); font-size: 13px; }
+
+/* ── Results Table ── */
+.result-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.result-table th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--faint);
+  font-weight: 700;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+.result-table td { padding: 11px 10px; border-bottom: 1px solid #f0f0f1; }
+.result-table tr:last-child td { border-bottom: none; }
+.result-table tr:hover td { background: var(--bg); }
+
+/* ── Feature Cards ── */
+.feat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.feat-card {
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  border: 1px solid rgba(0,0,0,.02);
+  box-shadow: var(--shadow-1);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.feat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); }
+.feat-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.feat-card h4 { font-size: 14.5px; font-weight: 700; margin-bottom: 7px; }
+.feat-card p  { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+/* ── Status Badges ── */
+.status-badge { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; margin-bottom: 10px; }
+.status-available { background: var(--green-dim); color: #0e7a3a; }
+.status-planned   { background: var(--amber-dim); color: var(--amber); }
+.status-future    { background: var(--blue-dim);  color: var(--blue); }
+
+/* ── Funnel ── */
+.funnel { display: flex; flex-direction: column; gap: 2px; }
+.funnel-row { display: grid; grid-template-columns: 140px 1fr 60px; align-items: center; gap: 14px; padding: 10px 0; }
+.funnel-bar-track { height: 34px; background: var(--bg); border-radius: 8px; overflow: hidden; }
+.funnel-bar-fill  { height: 100%; border-radius: 8px; display: flex; align-items: center; padding-left: 12px; color: #fff; font-size: 12px; font-weight: 700; }
+.funnel-label { font-size: 13px; font-weight: 600; }
+.funnel-val   { font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 700; text-align: right; }
+
+/* ── Distribution Grid ── */
+.dist-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.dist-card { background: #fffef9; border: 1px solid var(--sample-line); border-radius: var(--radius-md); padding: 18px 20px; }
+.dist-card .h { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 10px; }
+.dist-card .h span.pct { font-family: 'IBM Plex Mono', monospace; color: var(--muted); }
+.dist-track { height: 10px; border-radius: 99px; background: var(--bg); overflow: hidden; }
+.dist-fill  { height: 100%; border-radius: 99px; }
+
+/* ── Risk List ── */
+.risk-list { display: flex; flex-direction: column; gap: 10px; }
+.risk-row  { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: var(--radius-sm); background: #fffef9; border: 1px solid var(--sample-line); font-size: 13.5px; }
+.risk-dot  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.risk-row b { font-weight: 700; }
+
+/* ── Volunteer Grid ── */
+.vol-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.vol-card { background: #fffef9; border: 1px solid var(--sample-line); border-radius: var(--radius-md); padding: 18px; text-align: center; }
+.vol-card .loc   { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.vol-card .icons { display: flex; justify-content: center; gap: 5px; margin-bottom: 8px; }
+.vol-card .n     { font-size: 11.5px; color: var(--muted); }
+
+/* ── Journey Chain ── */
+.chain { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+.chain-step {
+  background: #fffef9;
+  border: 1px solid var(--sample-line);
+  border-radius: var(--radius-sm);
+  padding: 12px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: center;
+  min-width: 110px;
+}
+.chain-arrow { color: var(--faint); padding: 0 10px; font-size: 14px; }
+
+/* ── Heatmap ── */
+.heatmap-table { border-collapse: collapse; font-size: 12px; }
+.heatmap-table th, .heatmap-table td { padding: 8px 14px; text-align: center; border: 1px solid var(--hairline); }
+.heatmap-table th { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); background: var(--bg); }
+.hm-cell { border-radius: 6px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; }
