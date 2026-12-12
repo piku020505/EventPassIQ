@@ -1,6 +1,6 @@
 # EventPassIQ — Actual Dashboard Screenshots
 
-These are direct, actual browser screenshots rendered from `EventPassIQ_Dashboard.html` running on local HTTP server (`http://localhost:8080/EventPassIQ_Dashboard.html`).
+These are direct, actual browser screenshots rendered from the dashboard running on a local HTTP server.
 
 | File | Section |
 |------|---------|

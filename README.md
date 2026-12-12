@@ -95,7 +95,6 @@ Interactive, real-time search table enabling event managers to:
 EventPassIQ/
 │
 ├── index.html                  # Refactored modular dashboard entry point
-├── EventPassIQ_Dashboard.html  # Standalone monolithic dashboard (reference)
 ├── README.md                   # Complete documentation with visual walkthrough
 ├── requirements.txt            # Python dependencies (Flask, pandas, scikit-learn)
 │
@@ -153,7 +152,7 @@ python -m http.server 8080
 # Or Node.js
 npx serve .
 ```
-Navigate to `http://localhost:8080/index.html` or `http://localhost:8080/EventPassIQ_Dashboard.html`.
+Navigate to `http://localhost:8080/index.html`.
 
 ### 2. Backend Flask REST API
 Install dependencies and run the API server:
