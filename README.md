@@ -1,5 +1,9 @@
 # EventPassIQ — Wristband Operations & Registration Intelligence Dashboard
 
+[![PASS, with a green wristband as the A](images/cover-2027.jpg)](https://piku020505.github.io/EventPassIQ/)
+
+**Live:** [piku020505.github.io/EventPassIQ](https://piku020505.github.io/EventPassIQ/) shows which hostel doors to visit first. The full dashboard is at [/dashboard.html](https://piku020505.github.io/EventPassIQ/dashboard.html).
+
 > **EventPassIQ** replaces scattered spreadsheets with a live, real-time operations view — designed for college-scale festival registration tracking, wristband fulfilment, duplicate detection, and ML demand forecasting.
 
 ---
@@ -94,7 +98,8 @@ Interactive, real-time search table enabling event managers to:
 ```
 EventPassIQ/
 │
-├── index.html                  # Refactored modular dashboard entry point
+├── index.html                  # Project page
+├── dashboard.html              # Refactored modular dashboard entry point
 ├── README.md                   # Complete documentation with visual walkthrough
 ├── requirements.txt            # Python dependencies (Flask, pandas, scikit-learn)
 │
@@ -152,7 +157,7 @@ python -m http.server 8080
 # Or Node.js
 npx serve .
 ```
-Navigate to `http://localhost:8080/index.html`.
+Navigate to `http://localhost:8080/dashboard.html`.
 
 ### 2. Backend Flask REST API
 Install dependencies and run the API server:
